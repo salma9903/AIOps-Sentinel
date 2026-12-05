@@ -23,16 +23,20 @@ class IncidentStore:
         return sqlite3.connect(self.path)
 
     def add(self, inc, analysis=""):
-        """Ajoute un incident (ignoré s'il existe déjà). Renvoie True si ajouté."""
+        """Ajoute un incident s'il n'existe pas déjà. Renvoie True si ajouté."""
         with self._conn() as c:
-            cur = c.execute(
-                """INSERT OR IGNORE INTO incidents (device, start_time, end_time, n_points,
+            exists = c.execute("SELECT 1 FROM incidents WHERE device=? AND start_time=?",
+                               (inc["device"], str(inc["start_time"]))).fetchone()
+            if exists:
+                return False
+            c.execute(
+                """INSERT INTO incidents (device, start_time, end_time, n_points,
                    min_score, abnormal_metrics, peak, analysis, created_at)
                    VALUES (?,?,?,?,?,?,?,?,?)""",
                 (inc["device"], str(inc["start_time"]), str(inc["end_time"]), inc["n_points"],
                  inc["min_score"], json.dumps(inc["abnormal_metrics"]), json.dumps(inc["peak"]),
                  analysis, datetime.now().isoformat(timespec="seconds")))
-            return cur.rowcount == 1
+            return True
 
     def all(self):
         with self._conn() as c:
@@ -57,3 +61,9 @@ class IncidentStore:
     def clear(self):
         with self._conn() as c:
             c.execute("DELETE FROM incidents")
+            c.execute("DELETE FROM sqlite_sequence WHERE name='incidents'")  # numéros repartent à 1
+
+    def resolve_all(self):
+        """Marque tout l'historique comme résolu (incidents passés déjà traités)."""
+        with self._conn() as c:
+            c.execute("UPDATE incidents SET status='resolved'")

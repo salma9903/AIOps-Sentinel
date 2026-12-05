@@ -48,7 +48,8 @@ def init_state():
     s.store = IncidentStore()
     s.analyzer = IncidentAnalyzer(s.detector.baseline["median"])
     s.chat = []
-    run_detection()
+    if run_detection():          # premier lancement : l'historique vient d'être chargé
+        s.store.resolve_all()    # les incidents passés sont considérés comme traités
 
 
 init_state()

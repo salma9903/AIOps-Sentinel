@@ -22,7 +22,8 @@ def render(detected):
             d = view[view["device"] == dev]
             fig.add_trace(go.Scatter(x=d["timestamp"], y=d[metric], mode="lines",
                                      name=dev, line=dict(width=1.5)))
-        anom = view[view["is_anomaly"]]
+                # On ne marque que les points où CETTE métrique est en cause
+        anom = view[view["is_anomaly"] & view["abnormal_metrics"].str.contains(metric)]
         fig.add_trace(go.Scatter(x=anom["timestamp"], y=anom[metric], mode="markers",
                                  name="Anomalie ML", marker=dict(color="red", size=7,
                                                                  symbol="x")))
