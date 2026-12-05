@@ -1,0 +1,10 @@
+services:
+  aiops-sentinel:
+    build: .
+    container_name: aiops-sentinel
+    ports:
+      - "8501:8501"
+    env_file: .env            # clé API injectée au lancement, pas dans l'image
+    volumes:
+      - ./data:/app/data      # l'historique des incidents survit aux redémarrages
+    restart: unless-stopped

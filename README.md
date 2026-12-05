@@ -95,6 +95,15 @@ storage/                   Historique SQLite
 tests/                     Tests pytest
 ```
 
+## Lancement avec Docker
+
+```bash
+cp .env.example .env        # puis renseigner LLM_PROVIDER et LLM_API_KEY
+docker compose up --build
+```
+Ouvrir http://localhost:8501. La clé API est injectée au lancement (`env_file`)
+et n'est jamais copiée dans l'image (`.dockerignore`).
+
 ## Évolutions
 
 V2 Prometheus + Grafana · V3 Node Exporter (collecte Linux réelle) · V4 Docker + AWS ·
